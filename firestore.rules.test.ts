@@ -1,0 +1,106 @@
+/**
+ * Security Rules Verification Suite (Dirty Dozen Adversarial Payloads)
+ * Intended for @firebase/rules-unit-testing against Firestore emulator.
+ */
+
+export const DIRTY_DOZEN_CASES = [
+  {
+    name: '01. PII Leak Read (/users/{victimId})',
+    actorUid: 'attacker_1',
+    operation: 'get',
+    path: 'users/victim_1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '02. Shadow Field Injection on Profile (isAdmin: true)',
+    actorUid: 'attacker_1',
+    operation: 'create',
+    path: 'profiles/attacker_1',
+    payload: {
+      uid: 'attacker_1',
+      displayName: 'Hacker',
+      username: 'hacker_1',
+      avatarUrl: '',
+      bio: '',
+      isPublic: true,
+      isAdmin: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '03. Unverified Email Spoof',
+    actorUid: 'unverified_1',
+    emailVerified: false,
+    operation: 'create',
+    path: 'profiles/unverified_1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '04. UID Spoofing on Profile',
+    actorUid: 'attacker_1',
+    operation: 'create',
+    path: 'profiles/victim_1',
+    payload: { uid: 'attacker_1' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '05. Username Hijack',
+    actorUid: 'attacker_1',
+    operation: 'delete',
+    path: 'usernames/taken_handle',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '06. Blanket List Query on Profiles without isPublic filter',
+    actorUid: 'attacker_1',
+    operation: 'list',
+    path: 'profiles',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '07. Room Ownership Hijack',
+    actorUid: 'attacker_1',
+    operation: 'update',
+    path: 'rooms/community_main',
+    payload: { ownerId: 'attacker_1' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '08. Orphan Channel Creation',
+    actorUid: 'attacker_1',
+    operation: 'create',
+    path: 'rooms/nonexistent_room/channels/ch_1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '09. Unauthorized Channel Creation in Another User Room',
+    actorUid: 'attacker_1',
+    operation: 'create',
+    path: 'rooms/victim_room/channels/ch_2',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Message Impersonation',
+    actorUid: 'attacker_1',
+    operation: 'create',
+    path: 'rooms/victim_room/channels/ch_1/messages/msg_1',
+    payload: { authorId: 'victim_1', content: 'spoofed' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Timestamp Forgery',
+    actorUid: 'attacker_1',
+    operation: 'create',
+    path: 'rooms/attacker_room/channels/ch_1/messages/msg_2',
+    payload: { createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Resource Exhaustion / ID Poisoning',
+    actorUid: 'attacker_1',
+    operation: 'create',
+    path: 'rooms/attacker_room/channels/ch_1/messages/bad$id',
+    payload: { content: 'x'.repeat(2000) },
+    expected: 'PERMISSION_DENIED',
+  },
+];

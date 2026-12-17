@@ -1,0 +1,6 @@
+{
+  "name": "MC Voice",
+  "description": "MC Voice — مجتمع صوتي ودردشة مباشر يشبه ديسكورد للكمبيوتر والهاتف مع ملفات شخصية وغرف للجميع.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
